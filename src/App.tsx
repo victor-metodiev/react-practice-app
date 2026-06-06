@@ -15,48 +15,50 @@ type TaskModal = {
 function App() {
   const [taskModals, setTaskModals] = useState<TaskModal[]>([]);
   const [taskModalTitle, setTaskModalTitle] = useState("");
-  const [newTask, setNewTask] = useState<Task>({
-    taskModalId: "",
-    taskId: "",
-    content: "",
-  }); // [{ taskModalId: "", taskId: "", content: "" }]
-  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
-  const [editTaskContent, setEditTaskContent] = useState<Task>({
-    taskModalId: "",
-    taskId: "",
-    content: "",
-  }); // [{ taskModalId: "", taskId: "", content: "" }]
+  const [newTaskInput, setNewTaskInput] = useState<Record<string, string>>({});
+  const [showEditingTask, setShowEditingTask] = useState<string[]>([]);
+  const [editTaskContent, setEditTaskContent] = useState<
+    Record<string, string>
+  >({});
 
-  const onTaskModalAdd = ({ id, title }: Omit<TaskModal, "tasks">) => {
-    if (taskModalTitle.length > 0) {
-      setTaskModals((prev) => [...prev, { id, title, tasks: [] }]);
+  const onTaskModalAdd = () => {
+    if (taskModalTitle.trim().length > 0) {
+      setTaskModals((prev) => [
+        ...prev,
+        { id: String(Math.random()), title: taskModalTitle, tasks: [] },
+      ]);
       setTaskModalTitle("");
     }
   };
 
-  const onAddTask = ({ taskModalId, taskId, content }: Task) => {
-    if (content.length > 0) {
+  const onAddTask = (taskModalId: string) => {
+    const content = newTaskInput[taskModalId] || "";
+
+    if (content.trim().length > 0) {
       setTaskModals((prev) =>
-        prev.map((task) => {
-          if (task.id === taskModalId) {
+        prev.map((modal) => {
+          if (modal.id === taskModalId) {
             return {
-              ...task,
-              tasks: [...task.tasks, { taskModalId, taskId, content }],
+              ...modal,
+              tasks: [
+                ...modal.tasks,
+                { taskModalId, taskId: String(Math.random()), content },
+              ],
             };
           }
 
-          return task;
+          return modal;
         }),
       );
-      setNewTask({ taskModalId: "", taskId: "", content: "" });
+      setNewTaskInput((prev) => ({ ...prev, [taskModalId]: "" }));
     }
   };
 
-  const onDeleteTaskTextClick = (Task: Pick<TaskModal, "id">) =>
+  const onDeleteTaskTextClick = (taskModalId: string) =>
     setTaskModals((prev) =>
       prev.map((taskModal) => ({
         ...taskModal,
-        tasks: taskModal.tasks.filter((task) => task.taskId !== Task.id),
+        tasks: taskModal.tasks.filter((task) => task.taskId !== taskModalId),
       })),
     );
 
@@ -91,7 +93,16 @@ function App() {
           return taskModal;
         }),
       );
-      setEditTaskContent({ content: "", taskId: "", taskModalId: "" });
+
+      setShowEditingTask((prev) =>
+        prev.filter((editingTaskId) => editingTaskId !== taskId),
+      );
+
+      setEditTaskContent((prev) => {
+        const copy = { ...prev };
+        delete copy[taskId];
+        return copy;
+      });
     }
   };
 
@@ -102,92 +113,82 @@ function App() {
         value={taskModalTitle}
         onChange={(e) => setTaskModalTitle(e.target.value)}
       />
-      <button
-        onClick={() =>
-          onTaskModalAdd({ id: String(Math.random()), title: taskModalTitle })
-        }
-      >
-        add
-      </button>
+      <button onClick={() => onTaskModalAdd()}>add</button>
 
       <div>
         {taskModals.map(({ id, title, tasks }) => (
           <div key={id}>
             <h4>{title}</h4>
             <ol>
-              {tasks.map(({ content, taskId }) => (
-                <li key={taskId}>
-                  <span>{content}</span>
-                  <button
-                    onClick={() => {
-                      if (editingTaskId === taskId) {
-                        setEditingTaskId(null);
-                      } else {
-                        setEditingTaskId(taskId);
-                        setEditTaskContent({
-                          taskModalId: id,
-                          taskId,
-                          content,
-                        });
-                      }
-                    }}
-                  >
-                    {editingTaskId === taskId ? "Cancel" : "Edit"}
-                  </button>
-                  {editingTaskId === taskId && (
-                    <div>
-                      <input
-                        type="text"
-                        value={editTaskContent.content}
-                        onChange={(e) =>
-                          setEditTaskContent({
-                            taskModalId: id,
-                            taskId,
-                            content: e.target.value,
-                          })
-                        }
-                      />
+              {tasks.map(({ content, taskId }) => {
+                const isEditing = showEditingTask.includes(taskId);
+
+                return (
+                  <li key={taskId}>
+                    <span>{content}</span>
+                    {isEditing ? (
+                      <div>
+                        <input
+                          type="text"
+                          value={editTaskContent[taskId] ?? content}
+                          onChange={(e) =>
+                            setEditTaskContent((prev) => ({
+                              ...prev,
+                              [taskId]: e.target.value,
+                            }))
+                          }
+                        />
+                        <button
+                          onClick={() =>
+                            onEditTaskTextClick({
+                              taskId,
+                              taskModalId: id,
+                              newContent: editTaskContent[taskId] ?? content,
+                            })
+                          }
+                        >
+                          confirm
+                        </button>
+                        <button
+                          onClick={() =>
+                            setShowEditingTask((prev) =>
+                              prev.filter(
+                                (editingTaskId) => editingTaskId !== taskId,
+                              ),
+                            )
+                          }
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
                       <button
-                        onClick={() =>
-                          onEditTaskTextClick({
-                            taskModalId: id,
-                            taskId,
-                            newContent: editTaskContent.content,
-                          })
-                        }
+                        onClick={() => {
+                          setShowEditingTask((prev) => [...prev, taskId]);
+                          setEditTaskContent((prev) => ({
+                            ...prev,
+                            [taskId]: content,
+                          }));
+                        }}
                       >
-                        confirm
+                        Edit
                       </button>
-                    </div>
-                  )}
-                  <button onClick={() => onDeleteTaskTextClick({ id: taskId })}>
-                    delete
-                  </button>
-                </li>
-              ))}
+                    )}
+                    <button onClick={() => onDeleteTaskTextClick(taskId)}>
+                      delete
+                    </button>
+                  </li>
+                );
+              })}
             </ol>
             <input
               type="text"
-              value={id === newTask.taskModalId ? newTask.content : ""}
+              value={newTaskInput[id] || ""}
               onChange={(e) =>
-                setNewTask({
-                  taskModalId: id,
-                  taskId: String(Math.random()),
-                  content: e.target.value,
-                })
+                setNewTaskInput((prev) => ({ ...prev, [id]: e.target.value }))
               }
             />
-            <button
-              onClick={() =>
-                onAddTask({
-                  taskModalId: id,
-                  taskId: String(Math.random()),
-                  content: newTask.content,
-                })
-              }
-            >
-              Add task
-            </button>
+            <button onClick={() => onAddTask(id)}>Add task</button>
           </div>
         ))}
       </div>
