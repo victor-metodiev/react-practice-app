@@ -55,11 +55,11 @@ function App() {
     }
   };
 
-  const onDeleteTaskTextClick = (taskModalId: string) =>
+  const onDeleteTaskTextClick = (taskId: string) =>
     setTaskModals((prev) =>
       prev.map((taskModal) => ({
         ...taskModal,
-        tasks: taskModal.tasks.filter((task) => task.taskId !== taskModalId),
+        tasks: taskModal.tasks.filter((task) => task.taskId !== taskId),
       })),
     );
 
