@@ -1,5 +1,6 @@
-import { RenderTasks } from "./RenderTasks";
-import type { TaskModal } from "../App";
+import { RenderTasks } from "../RenderTasks/RenderTasks";
+import type { TaskModal } from "../../App";
+import "./render-task-modals.css";
 
 type OnEditTaskClickArgs = {
   taskId: string;
@@ -60,10 +61,10 @@ export const RenderTaskModals = ({
   onSetNewTaskInputChange,
 }: RenderTaskModalsProps) => {
   return (
-    <div>
+    <div className="task-modals-grid">
       {taskModals.map(({ id: taskModalId, title, tasks }) => (
-        <div key={taskModalId}>
-          <h4>{title}</h4>
+        <div key={taskModalId} className="task-modal">
+          <h4 className="task-modal-title">{title}</h4>
           <ol>
             {tasks.map(({ content, taskId }) =>
               RenderTasks({
@@ -80,14 +81,22 @@ export const RenderTaskModals = ({
               }),
             )}
           </ol>
-          <input
-            type="text"
-            value={newTaskInput[taskModalId] || ""}
-            onChange={(event) =>
-              onSetNewTaskInputChange({ event, taskModalId })
-            }
-          />
-          <button onClick={() => onAddTask(taskModalId)}>Add task</button>
+          <div className="add-modal-title">
+            <input
+              type="text"
+              value={newTaskInput[taskModalId] || ""}
+              onChange={(event) =>
+                onSetNewTaskInputChange({ event, taskModalId })
+              }
+              className="add-modal-title-input"
+            />
+            <button
+              onClick={() => onAddTask(taskModalId)}
+              className="add-button"
+            >
+              Add task
+            </button>
+          </div>
         </div>
       ))}
     </div>

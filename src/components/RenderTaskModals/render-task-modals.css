@@ -1,0 +1,42 @@
+.task-modals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.task-modal {
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+.task-modal-title {
+  font-size: 20px;
+  text-align: center;
+  margin: 6px;
+  border-bottom: 1px solid black;
+}
+
+.add-modal-title {
+  display: flex;
+  gap: 10px;
+}
+
+.add-modal-title-input {
+  font-size: 20px;
+  padding: 4px 20px;
+  background-color: #fff;
+  color: black;
+  border-radius: 8px;
+  border: 2px solid gray;
+}
+
+.add-button {
+  background-color: #d09d01;
+  color: #f1d6a2;
+  font-size: 16px;
+  border-radius: 100%;
+  border: none;
+  padding: 16px 10px;
+  font-weight: bold;
+  cursor: pointer;
+}

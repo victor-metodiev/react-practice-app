@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { RenderTaskModals } from "./components/RenderTaskModals";
+import { RenderTaskModals } from "./components/RenderTaskModals/RenderTaskModals";
+import "./App.css";
+import { DATA } from "./data";
 
 export type Task = {
   taskModalId: string;
@@ -14,7 +16,7 @@ export type TaskModal = {
 };
 
 function App() {
-  const [taskModals, setTaskModals] = useState<TaskModal[]>([]);
+  const [taskModals, setTaskModals] = useState<TaskModal[]>(DATA);
   const [taskModalTitle, setTaskModalTitle] = useState("");
   const [newTaskInput, setNewTaskInput] = useState<Record<string, string>>({});
   const [showEditingTask, setShowEditingTask] = useState<string[]>([]);
@@ -55,13 +57,14 @@ function App() {
     }
   };
 
-  const onDeleteTaskTextClick = (taskId: string) =>
+  const onDeleteTaskTextClick = (taskId: string) => {
     setTaskModals((prev) =>
       prev.map((taskModal) => ({
         ...taskModal,
         tasks: taskModal.tasks.filter((task) => task.taskId !== taskId),
       })),
     );
+  };
 
   const onEditTaskClick = ({
     taskId,
@@ -79,10 +82,11 @@ function App() {
     }
   };
 
-  const onEditCancel = (taskId: string) =>
+  const onEditCancel = (taskId: string) => {
     setShowEditingTask((prev) =>
       prev.filter((editingTaskId) => editingTaskId !== taskId),
     );
+  };
 
   const onEditTaskConfirmClick = ({
     taskModalId,
@@ -134,8 +138,9 @@ function App() {
   }: {
     event: React.ChangeEvent<HTMLInputElement>;
     taskId: string;
-  }) =>
+  }) => {
     setEditTaskContent((prev) => ({ ...prev, [taskId]: event.target.value }));
+  };
 
   const onSetNewTaskInputChange = ({
     event,
@@ -151,13 +156,21 @@ function App() {
   };
 
   return (
-    <div>
-      <input
-        type="text"
-        value={taskModalTitle}
-        onChange={(e) => setTaskModalTitle(e.target.value)}
-      />
-      <button onClick={() => onTaskModalAdd()}>add</button>
+    <div className="task-modals-area">
+      <h2 className="task-modals-area-title">Today's task</h2>
+
+      <div className="add-modal-title">
+        <input
+          type="text"
+          className="add-modal-title-input"
+          value={taskModalTitle}
+          onChange={(e) => setTaskModalTitle(e.target.value)}
+          placeholder="Write a task..."
+        />
+        <button className="add-button" onClick={() => onTaskModalAdd()}>
+          Add
+        </button>
+      </div>
 
       {RenderTaskModals({
         taskModals,
