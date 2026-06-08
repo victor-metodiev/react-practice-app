@@ -1,12 +1,13 @@
 import { useState } from "react";
+import { RenderTaskModals } from "./components/RenderTaskModals";
 
-type Task = {
+export type Task = {
   taskModalId: string;
   taskId: string;
   content: string;
 };
 
-type TaskModal = {
+export type TaskModal = {
   id: string;
   title: string;
   tasks: Task[];
@@ -62,7 +63,28 @@ function App() {
       })),
     );
 
-  const onEditTaskTextClick = ({
+  const onEditTaskClick = ({
+    taskId,
+    content,
+  }: {
+    taskId: string;
+    content: string;
+  }) => {
+    {
+      setShowEditingTask((prev) => [...prev, taskId]);
+      setEditTaskContent((prev) => ({
+        ...prev,
+        [taskId]: content,
+      }));
+    }
+  };
+
+  const onEditCancel = (taskId: string) =>
+    setShowEditingTask((prev) =>
+      prev.filter((editingTaskId) => editingTaskId !== taskId),
+    );
+
+  const onEditTaskConfirmClick = ({
     taskModalId,
     taskId,
     newContent,
@@ -106,6 +128,28 @@ function App() {
     }
   };
 
+  const onSetEditTaskContentChange = ({
+    event,
+    taskId,
+  }: {
+    event: React.ChangeEvent<HTMLInputElement>;
+    taskId: string;
+  }) =>
+    setEditTaskContent((prev) => ({ ...prev, [taskId]: event.target.value }));
+
+  const onSetNewTaskInputChange = ({
+    event,
+    taskModalId,
+  }: {
+    event: React.ChangeEvent<HTMLInputElement>;
+    taskModalId: string;
+  }) => {
+    setNewTaskInput((prev) => ({
+      ...prev,
+      [taskModalId]: event.target.value,
+    }));
+  };
+
   return (
     <div>
       <input
@@ -115,83 +159,19 @@ function App() {
       />
       <button onClick={() => onTaskModalAdd()}>add</button>
 
-      <div>
-        {taskModals.map(({ id, title, tasks }) => (
-          <div key={id}>
-            <h4>{title}</h4>
-            <ol>
-              {tasks.map(({ content, taskId }) => {
-                const isEditing = showEditingTask.includes(taskId);
-
-                return (
-                  <li key={taskId}>
-                    <span>{content}</span>
-                    {isEditing ? (
-                      <div>
-                        <input
-                          type="text"
-                          value={editTaskContent[taskId] ?? content}
-                          onChange={(e) =>
-                            setEditTaskContent((prev) => ({
-                              ...prev,
-                              [taskId]: e.target.value,
-                            }))
-                          }
-                        />
-                        <button
-                          onClick={() =>
-                            onEditTaskTextClick({
-                              taskId,
-                              taskModalId: id,
-                              newContent: editTaskContent[taskId] ?? content,
-                            })
-                          }
-                        >
-                          confirm
-                        </button>
-                        <button
-                          onClick={() =>
-                            setShowEditingTask((prev) =>
-                              prev.filter(
-                                (editingTaskId) => editingTaskId !== taskId,
-                              ),
-                            )
-                          }
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => {
-                          setShowEditingTask((prev) => [...prev, taskId]);
-                          setEditTaskContent((prev) => ({
-                            ...prev,
-                            [taskId]: content,
-                          }));
-                        }}
-                      >
-                        Edit
-                      </button>
-                    )}
-                    <button onClick={() => onDeleteTaskTextClick(taskId)}>
-                      delete
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-            <input
-              type="text"
-              value={newTaskInput[id] || ""}
-              onChange={(e) =>
-                setNewTaskInput((prev) => ({ ...prev, [id]: e.target.value }))
-              }
-            />
-            <button onClick={() => onAddTask(id)}>Add task</button>
-          </div>
-        ))}
-      </div>
+      {RenderTaskModals({
+        taskModals,
+        onAddTask,
+        onDeleteTaskTextClick,
+        onEditTaskClick,
+        onEditCancel,
+        onEditTaskConfirmClick,
+        onSetEditTaskContentChange,
+        editTaskContent,
+        showEditingTask,
+        newTaskInput,
+        onSetNewTaskInputChange,
+      })}
     </div>
   );
 }
